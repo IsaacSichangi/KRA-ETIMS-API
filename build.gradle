@@ -1,0 +1,21 @@
+plugins {
+    id 'java-library'
+}
+
+group = 'com.kra.oscu'
+version = '1.0.0'
+
+repositories { mavenCentral() }
+
+dependencies {
+    api 'com.squareup.okhttp3:okhttp:5.5.1'
+    api 'com.google.code.gson:gson:2.15.0'
+    testImplementation platform('org.junit:junit-bom:6.0.0')
+    testImplementation 'org.junit.jupiter:junit-jupiter'
+    testRuntimeOnly 'org.junit.platform:junit-platform-launcher'
+}
+
+java { toolchain { languageVersion = JavaLanguageVersion.of(17) } }
+
+test { useJUnitPlatform() }
+
