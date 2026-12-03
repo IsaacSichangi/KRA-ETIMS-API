@@ -18,7 +18,49 @@ Use sandbox while developing. Production use requires KRA OSCU approval and an i
 
 ## Add the library to your project
 
-This repository currently builds as a Gradle Java library. Include it as a project dependency or publish it to your artifact repository. OkHttp and Gson are declared by Gradle.
+The library is published on Maven Central as `io.github.isaacsichangi:kra-oscu-api:1.0.0`. It requires Java 17 or newer. Maven Central resolves the declared runtime dependencies, OkHttp and Gson, automatically.
+
+### Gradle (Groovy DSL)
+
+Make sure Maven Central is listed as a repository, then add the library dependency:
+
+```groovy
+repositories {
+    mavenCentral()
+}
+
+dependencies {
+    implementation 'io.github.isaacsichangi:kra-oscu-api:1.0.0'
+}
+```
+
+### Gradle (Kotlin DSL)
+
+```kotlin
+repositories {
+    mavenCentral()
+}
+
+dependencies {
+    implementation("io.github.isaacsichangi:kra-oscu-api:1.0.0")
+}
+```
+
+### Maven
+
+Maven Central is enabled by default in Maven. Add this dependency inside your project's `<dependencies>` element:
+
+```xml
+<dependency>
+    <groupId>io.github.isaacsichangi</groupId>
+    <artifactId>kra-oscu-api</artifactId>
+    <version>1.0.0</version>
+</dependency>
+```
+
+After adding it, refresh or reload the Gradle/Maven project in your IDE so it downloads the library.
+
+For release and Maven Central publishing instructions, see [maintainers.md](maintainers.md).
 
 ## Make a request
 

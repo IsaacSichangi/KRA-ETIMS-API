@@ -1,8 +1,10 @@
 plugins {
     id 'java-library'
+    id 'maven-publish'
+    id 'org.jreleaser' version '1.27.0'
 }
 
-group = 'com.kra.oscu'
+group = 'io.github.isaacsichangi'
 version = '1.0.0'
 
 repositories { mavenCentral() }
@@ -15,7 +17,89 @@ dependencies {
     testRuntimeOnly 'org.junit.platform:junit-platform-launcher'
 }
 
-java { toolchain { languageVersion = JavaLanguageVersion.of(17) } }
+java {
+    toolchain { languageVersion = JavaLanguageVersion.of(17) }
+    withSourcesJar()
+    withJavadocJar()
+}
+
+base {
+    archivesName = 'kra-oscu-api'
+}
+
+publishing {
+    publications {
+        mavenJava(MavenPublication) {
+            from components.java
+            groupId = project.group
+            artifactId = 'kra-oscu-api'
+            version = project.version
+
+            pom {
+                name = 'KRA eTIMS OSCU and VSCU Java API'
+                description = 'Java clients for integrating with the KRA eTIMS OSCU and VSCU services.'
+                url = 'https://github.com/IsaacSichangi/KRA-ETIMS-API'
+                licenses {
+                    license {
+                        name = 'MIT License'
+                        url = 'https://opensource.org/license/mit/'
+                        distribution = 'repo'
+                    }
+                }
+                scm {
+                    connection = 'scm:git:git://github.com/IsaacSichangi/KRA-ETIMS-API.git'
+                    developerConnection = 'scm:git:ssh://github.com/IsaacSichangi/KRA-ETIMS-API.git'
+                    url = 'https://github.com/IsaacSichangi/KRA-ETIMS-API'
+                }
+                developers {
+                    developer {
+                        id = 'IsaacSichangi'
+                        name = 'Isaac Sichangi'
+                    }
+                }
+            }
+        }
+    }
+
+    repositories {
+        maven {
+            name = 'stagingDeploy'
+            url = layout.buildDirectory.dir('staging-deploy')
+        }
+    }
+}
+
+// JReleaser uploads the locally staged Maven publication to the Central Publisher Portal.
+// Supply Portal credentials and PGP signing secrets through environment variables or
+// ~/.jreleaser/config.toml; never commit those values to this repository.
+jreleaser {
+    // JReleaser currently requires an enabled release provider even for deploy-only workflows.
+    // This placeholder is never used for Central publishing; skip both GitHub release actions.
+    release {
+        github {
+            token = 'not-used'
+            skipTag = true
+            skipRelease = true
+        }
+    }
+    signing {
+        pgp {
+            active = 'ALWAYS'
+            armored = true
+        }
+    }
+    deploy {
+        maven {
+            mavenCentral {
+                sonatype {
+                    active = 'RELEASE'
+                    url = 'https://central.sonatype.com/api/v1/publisher'
+                    stagingRepository(layout.buildDirectory.dir('staging-deploy').get().asFile.absolutePath)
+                }
+            }
+        }
+    }
+}
 
 test { useJUnitPlatform() }
 
